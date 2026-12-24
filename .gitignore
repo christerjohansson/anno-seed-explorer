@@ -1,0 +1,14 @@
+# Lokala miljöer och cachar
+.venv/
+__pycache__/
+*.pyc
+
+# Lokala användardata (samling, skärmdumpar, renderad cache)
+user_data/cache/
+user_data/screenshots/
+user_data/collection.json
+user_data/*.tmp
+
+# Övrigt
+.DS_Store
+Thumbs.db

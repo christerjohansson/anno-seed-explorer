@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anno 1800 · Map Seed Explorer &amp; Galleri</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23152536' stroke='%23d4ae66' stroke-width='4'/%3E%3Cpolygon points='32,8 37,27 32,32 27,27' fill='%23f2d28e'/%3E%3Cpolygon points='32,56 37,37 32,32 27,37' fill='%239db8cc'/%3E%3Cpolygon points='8,32 27,27 32,32 27,37' fill='%239db8cc'/%3E%3Cpolygon points='56,32 37,27 32,32 37,37' fill='%23f2d28e'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Subtle nautical paper texture overlay -->
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Top Brass Command Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="crest" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="#d9b36c" stroke-width="2"/>
+            <circle cx="32" cy="32" r="24" fill="#152536" stroke="#8f6a32" stroke-width="1.2"/>
+            <polygon points="32,9 35,27 32,32 29,27" fill="#ecc883"/>
+            <polygon points="32,55 35,37 32,32 29,37" fill="#9db8cc"/>
+            <polygon points="9,32 27,29 32,32 27,35" fill="#9db8cc"/>
+            <polygon points="55,32 37,29 32,32 37,35" fill="#ecc883"/>
+            <circle cx="32" cy="32" r="4" fill="#f7dfab"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Anno 1800 <span>· Map Seed Explorer</span></h1>
+          <p class="tagline" data-i18n="tagline">Viktorianskt kartgalleri &amp; flodfri seed-databas · DLC 12 redo</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <nav class="nav-tabs" role="tablist" aria-label="Huvudvyer" data-i18n-aria-label="nav.aria">
+          <button class="nav-tab active" data-tab="gallery" role="tab" aria-selected="true">
+            <span class="tab-icon">🧭</span>
+            <span data-i18n="nav.gallery">Utforska Galleri</span>
+          </button>
+          <button class="nav-tab" data-tab="collection" role="tab" aria-selected="false">
+            <span class="tab-icon">📜</span>
+            <span data-i18n="nav.collection">Min Samling</span>
+            <span class="count-badge" id="collectionCount">0</span>
+          </button>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Språk" data-i18n-aria-label="lang.aria" title="Svenska / English">
+          <span class="lang-globe" aria-hidden="true">🌐</span>
+          <button type="button" class="lang-btn active" data-lang="sv" aria-pressed="true">SV</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Filter / Controls Bar -->
+  <section class="controls-shell" id="controlsShell">
+    <div class="controls-panel">
+      <div class="controls-row primary-row">
+        <div class="mode-switch" role="group" aria-label="Läge" data-i18n-aria-label="mode.aria">
+          <button class="mode-btn active" data-mode="top" data-i18n="mode.top">🏆 Topplistor</button>
+          <button class="mode-btn" data-mode="random" data-i18n="mode.random">🎲 Slumpa Nytt</button>
+          <button class="mode-btn" data-mode="famous" data-i18n="mode.famous">⭐ Kända Seeds</button>
+        </div>
+
+        <div class="seed-lookup">
+          <input type="number" id="seedLookupInput" min="0" max="2147483647" placeholder="Sök specifikt seed, t.ex. 1707095715…" data-i18n-placeholder="lookup.placeholder" />
+          <button class="btn-brass" id="seedLookupBtn" title="Analysera seed" data-i18n="lookup.btn" data-i18n-title="lookup.btnTitle">Analysera</button>
+        </div>
+
+        <div class="view-toggles">
+          <button class="toggle-btn active" id="toggleViewBtn" data-view="diamond" title="Växlar mellan Diamant (in-game minimap) och Kvadrat" data-i18n="view.diamond" data-i18n-title="view.toggleTitle">◆ Diamantvy</button>
+          <button class="toggle-btn active" id="toggleLabelsBtn" title="Visa/dölj ö-etiketter" data-i18n="labels.on" data-i18n-title="labels.toggleTitle">🏷 Etiketter</button>
+          <button class="toggle-btn" id="toggleFiltersBtn" title="Fäll ut/ihop kartinställningar" data-i18n="filters.toggle" data-i18n-title="filters.toggleTitle">⚙ Kartinställningar</button>
+        </div>
+      </div>
+
+      <div class="controls-row secondary-row" id="quickFilterRow">
+        <div class="pill-checkboxes">
+          <label class="check-pill">
+            <input type="checkbox" id="chkNoRiversOld" checked />
+            <span data-i18n="chip.noRiversOld">💧 Flodfritt (Gamla världen &amp; Cape)</span>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="chkNoRiversNew" checked />
+            <span data-i18n="chip.noRiversNew">🌴 Flodfritt (Nya världen)</span>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="chkDlc12" checked />
+            <span data-i18n="chip.dlc12">🗺 DLC 12: New World Rising</span>
+          </label>
+        </div>
+        <div class="gallery-source-pill" id="gallerySourcePill" data-i18n="source.loading">Laddar…</div>
+      </div>
+
+      <!-- Expandable full Anno 1800 Map Settings Drawer -->
+      <div class="advanced-drawer collapsed" id="advancedDrawer">
+        <div class="drawer-grid">
+          <div class="field">
+            <label for="selMaptype" data-i18n="field.maptype">Karttyp</label>
+            <select id="selMaptype">
+              <option value="Corners" data-i18n="opt.maptype.Corners">Corners (Gamla världen)</option>
+              <option value="Archipelago" data-i18n="opt.maptype.Archipelago">Archipelago (Skärgård)</option>
+              <option value="Atoll" data-i18n="opt.maptype.Atoll">Atoll</option>
+              <option value="Arc" data-i18n="opt.maptype.Arc">Island Arc (Öbåge)</option>
+              <option value="Snowflake" data-i18n="opt.maptype.Snowflake">Snowflake (Snöflinga)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selMapsize" data-i18n="field.mapsize">Kartstorlek</label>
+            <select id="selMapsize">
+              <option value="Large" data-i18n="opt.size.Large">Large (Stor)</option>
+              <option value="Medium" data-i18n="opt.size.Medium">Medium</option>
+              <option value="Small" data-i18n="opt.size.Small">Small (Liten)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selIslandsize" data-i18n="field.islandsize">Ö-storlek</label>
+            <select id="selIslandsize">
+              <option value="Large" data-i18n="opt.isize.Large">Large (Stora öar)</option>
+              <option value="Medium" data-i18n="opt.isize.Medium">Medium</option>
+              <option value="Small" data-i18n="opt.isize.Small">Small (Små öar)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selDifficulty" data-i18n="field.difficulty">Svårighetsgrad</label>
+            <select id="selDifficulty">
+              <option value="Normal" data-i18n="opt.diff.Normal">Normal</option>
+              <option value="Hard" data-i18n="opt.diff.Hard">Hard (Svår)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selGamemode" data-i18n="field.gamemode">Spelläge</label>
+            <select id="selGamemode">
+              <option value="SandboxSingleplayer" data-i18n="opt.gm.SandboxSingleplayer">Sandbox (Singleplayer)</option>
+              <option value="SandboxMultilayer" data-i18n="opt.gm.SandboxMultilayer">Sandbox (Multiplayer)</option>
+              <option value="CampaignMode" data-i18n="opt.gm.CampaignMode">Kampanj</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selOldNpcs" data-i18n="field.oldNpcs">Handlare (Gamla världen)</label>
+            <select id="selOldNpcs">
+              <option value="2" data-i18n="opt.oldNpcs.2">2 (+ Archibald)</option>
+              <option value="1" data-i18n="opt.oldNpcs.1">1 (+ Archibald)</option>
+              <option value="0" data-i18n="opt.oldNpcs.0">0 (Bara Archibald)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selOldPirate" data-i18n="field.oldPirate">Pirat (Gamla världen)</label>
+            <select id="selOldPirate">
+              <option value="1" data-i18n="opt.oldPirate.1">1 (Anne Harlow)</option>
+              <option value="0" data-i18n="opt.none">0 (Ingen)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selNewNpcs" data-i18n="field.newNpcs">Handlare (Nya världen)</label>
+            <select id="selNewNpcs">
+              <option value="1" data-i18n="opt.newNpcs.1">1 (Isabel Sarmento)</option>
+              <option value="0" data-i18n="opt.none">0 (Ingen)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selNewPirate" data-i18n="field.newPirate">Pirat (Nya världen)</label>
+            <select id="selNewPirate">
+              <option value="1" data-i18n="opt.newPirate.1">1 (Jean La Fortune)</option>
+              <option value="0" data-i18n="opt.none">0 (Ingen)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selPerPage" data-i18n="field.perPage">Seeds per sida</label>
+            <select id="selPerPage">
+              <option value="12" data-i18n="opt.perPage.12">12 kort</option>
+              <option value="18" data-i18n="opt.perPage.18">18 kort</option>
+              <option value="24" data-i18n="opt.perPage.24">24 kort</option>
+            </select>
+          </div>
+        </div>
+        <div class="drawer-actions">
+          <button class="btn-outline" id="btnResetFilters" data-i18n="reset.filters">↺ Återställ standard (Corners Large Normal + DLC12)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+    <!-- GALLERY VIEW -->
+    <section id="viewGallery" class="view-section active">
+      <div class="gallery-bar">
+        <div class="gallery-bar-left">
+          <h2 id="galleryHeading" data-i18n="gallery.heading.topRiverless">Topplistor · Flodfria Elit-Seeds</h2>
+          <span class="gallery-meta" id="galleryMeta"></span>
+        </div>
+        <div class="gallery-bar-right">
+          <div class="pagination" id="paginationBar">
+            <button class="btn-page" id="btnPrevPage" data-i18n="page.prev">← Föregående</button>
+            <span class="page-indicator" id="pageIndicator">Sida 1 / 1</span>
+            <button class="btn-page" id="btnNextPage" data-i18n="page.next">Nästa →</button>
+          </div>
+          <button class="btn-brass btn-shuffle" id="btnShuffleNow" title="Nya slumpade kartor" data-i18n="shuffle.new" data-i18n-title="shuffle.title">🎲 Slumpa nya</button>
+        </div>
+      </div>
+
+      <div id="galleryGrid" class="seed-grid"></div>
+      <div id="galleryEmpty" class="empty-state hidden">
+        <div class="empty-crest">⚓</div>
+        <h3 data-i18n="empty.gallery.h3">Inga seeds matchade dina filter</h3>
+        <p data-i18n="empty.gallery.p">Prova att stänga av flodfiltret eller byta kartstorlek/svårighetsgrad i Kartinställningar.</p>
+        <button class="btn-brass" id="btnEmptyReset" data-i18n="empty.gallery.btn">Återställ filter</button>
+      </div>
+    </section>
+
+    <!-- MY COLLECTION VIEW -->
+    <section id="viewCollection" class="view-section">
+      <div class="gallery-bar">
+        <div class="gallery-bar-left">
+          <h2 data-i18n="coll.heading">📜 Min Personliga Seed-Samling</h2>
+          <span class="gallery-meta" data-i18n="coll.meta">Sparade favoriter med egna taggar, anteckningar och skärmdumpar från spelet</span>
+        </div>
+        <div class="gallery-bar-right">
+          <input type="text" id="collectionSearch" class="mini-search" placeholder="Filtrera på titel, tagg eller anteckning…" data-i18n-placeholder="coll.searchPlaceholder" />
+        </div>
+      </div>
+      <div id="collectionGrid" class="seed-grid"></div>
+      <div id="collectionEmpty" class="empty-state hidden">
+        <div class="empty-crest">🗺️</div>
+        <h3 data-i18n="coll.empty.h3">Din samling är tom än så länge</h3>
+        <p data-i18n-html="coll.empty.pHtml">Gå till <strong>Utforska Galleri</strong>, klicka på bokmärkesknappen på valfri kartkort och börja bygga ditt eget bibliotek!</p>
+        <button class="btn-brass" id="btnGoExplore" data-i18n="coll.empty.btn">Utforska Galleri</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SEED DETAIL MODAL -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalSeedTitle">
+    <div class="modal-shell">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Stäng" data-i18n-aria-label="modal.close">✕</button>
+
+      <div class="modal-header">
+        <div class="modal-title-block">
+          <div class="modal-kicker" id="modalKicker">MAP SEED</div>
+          <div class="modal-seed-line">
+            <h2 id="modalSeedTitle">1707095715</h2>
+            <button class="btn-copy-main" id="modalCopySeedBtn" title="Kopiera seed-nummer" data-i18n="modal.copyBtn" data-i18n-title="modal.copyTitle">📋 Kopiera Seed</button>
+          </div>
+          <div class="modal-tags-badges" id="modalBadges"></div>
+        </div>
+
+        <div class="modal-score-block" id="modalScoreBlock"></div>
+      </div>
+
+      <!-- Region Selector Tabs inside Modal -->
+      <div class="modal-region-tabs">
+        <button class="region-tab active" data-region="triptych" data-i18n="modal.tab.triptych">🗺️ Alla 3 Regioner</button>
+        <button class="region-tab" data-region="old" data-i18n="region.old.tab">🏰 Gamla världen</button>
+        <button class="region-tab" data-region="cape" data-i18n="region.cape.tab">🏔️ Cape Trelawney</button>
+        <button class="region-tab" data-region="new" data-i18n="region.new.tab">🌴 Nya världen</button>
+        <div class="modal-view-switch">
+          <button class="toggle-btn active" id="modalViewDiamond" data-mview="diamond" data-i18n="modal.view.diamond">◆ Diamant</button>
+          <button class="toggle-btn" id="modalViewSquare" data-mview="square" data-i18n="modal.view.square">□ Kvadrat</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-chart-stage">
+          <img id="modalMapImage" class="modal-map-img" alt="Kartrendering av seed" data-i18n-alt="modal.mapAlt" />
+          <div class="chart-hint" data-i18n-html="modal.hintHtml">💡 Tips: <em>Diamantvy</em> matchar spelets egen minimap (Crown Falls &amp; Manola längst upp i norr).</div>
+        </div>
+
+        <aside class="modal-sidebar">
+          <!-- Region Summary Cards -->
+          <div class="sidebar-section">
+            <h3 data-i18n="modal.sec.regions">📊 Översikt per region</h3>
+            <div class="region-stats-grid" id="modalRegionStats"></div>
+          </div>
+
+          <!-- NPC / Traders in this seed -->
+          <div class="sidebar-section">
+            <h3 data-i18n="modal.sec.npcs">👤 Handlare &amp; Pirater</h3>
+            <div class="npc-list" id="modalNpcList"></div>
+          </div>
+
+          <!-- Island chips -->
+          <div class="sidebar-section">
+            <h3 data-i18n="modal.sec.islands">🏝️ Öar i vald region</h3>
+            <div class="region-chip-filter" id="modalIslandRegionFilter">
+              <button class="chip active" data-chipreg="old" data-i18n="region.old.chip">Gamla världen</button>
+              <button class="chip" data-chipreg="cape" data-i18n="region.cape.chip">Cape Trelawney</button>
+              <button class="chip" data-chipreg="new" data-i18n="region.new.chip">Nya världen</button>
+            </div>
+            <div class="island-chips" id="modalIslandChips"></div>
+          </div>
+
+          <!-- Personal Bookmark Form -->
+          <div class="sidebar-section bookmark-box">
+            <h3 data-i18n="modal.sec.bookmark">⭐ Spara i Min Samling</h3>
+            <div class="bookmark-form">
+              <label class="form-lbl" data-i18n="bm.title">Titel / smeknamn</label>
+              <input type="text" id="bmTitle" placeholder="T.ex. Perfekt Beauty Building-värld…" data-i18n-placeholder="bm.titlePh" />
+
+              <div class="form-row-2">
+                <div>
+                  <label class="form-lbl" data-i18n="bm.rating">Betyg</label>
+                  <div class="star-picker" id="bmStarPicker" data-rating="5">
+                    <button type="button" data-star="1">★</button>
+                    <button type="button" data-star="2">★</button>
+                    <button type="button" data-star="3">★</button>
+                    <button type="button" data-star="4">★</button>
+                    <button type="button" data-star="5">★</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="form-lbl" data-i18n="bm.tags">Taggar (kommaseparerat)</label>
+                  <input type="text" id="bmTags" placeholder="Beauty Building, Korta rutter" data-i18n-placeholder="bm.tagsPh" />
+                </div>
+              </div>
+
+              <label class="form-lbl" data-i18n="bm.notes">Egna anteckningar (t.ex. bördigheter &amp; gruvor)</label>
+              <textarea id="bmNotes" rows="3" placeholder="Här kan du skriva ned vilka fertiliteter och gruvor öarna fick när du startade kartan, planer på Crown Falls, m.m." data-i18n-placeholder="bm.notesPh"></textarea>
+
+              <div class="bookmark-actions">
+                <button class="btn-brass btn-full" id="bmSaveBtn" data-i18n="bm.save">💾 Spara / Uppdatera i Samling</button>
+                <button class="btn-danger-outline hidden" id="bmDeleteBtn" data-i18n="bm.delete">🗑 Ta bort från samling</button>
+              </div>
+
+              <!-- Screenshot upload / paste -->
+              <div class="shots-box">
+                <label class="form-lbl" data-i18n="shots.label">📸 Egna skärmdumpar från spelet (eller klistra in med Ctrl+V)</label>
+                <div class="shot-dropzone" id="shotDropzone" tabindex="0">
+                  <span data-i18n="shots.dropzone">Klicka för att välja bild · eller släpp fil här · eller Ctrl+V</span>
+                  <input type="file" id="shotFileInput" accept="image/*" hidden />
+                </div>
+                <div class="shots-grid" id="bmScreenshotsGrid"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox for viewing uploaded screenshots -->
+  <div class="lightbox hidden" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Stäng" data-i18n-aria-label="modal.close">✕</button>
+    <img id="lightboxImg" alt="Stor skärmdump" data-i18n-alt="lightbox.alt" />
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

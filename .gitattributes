@@ -1,0 +1,15 @@
+# Textfiler normaliseras till LF i Git
+* text=auto eol=lf
+
+# Windows-batchfiler ska ha CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binärfiler
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.dll binary
+*.exe binary
+*.zip binary

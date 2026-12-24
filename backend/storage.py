@@ -12,10 +12,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-USER_DATA_DIR = BASE_DIR / "user_data"
-SCREENSHOTS_DIR = USER_DATA_DIR / "screenshots"
-COLLECTION_FILE = USER_DATA_DIR / "collection.json"
+from .paths import COLLECTION_FILE, SCREENSHOTS_DIR, USER_DATA_DIR
 
 USER_DATA_DIR.mkdir(parents=True, exist_ok=True)
 SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)

@@ -9,6 +9,12 @@ user_data/screenshots/
 user_data/collection.json
 user_data/*.tmp
 
+# Byggresultat och releaser (genereras av packaging/build_release.ps1)
+dist/
+build/
+release/
+*.log
+
 # Övrigt
 .DS_Store
 Thumbs.db

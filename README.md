@@ -4,6 +4,31 @@ Ett lokalt webbprogram (körs bara på din egen dator) för att utforska, jämf�
 
 ## Starta appen
 
+### För dig som bara vill använda appen (installationsprogram eller portabel version)
+
+Färdiga filer för användare ligger i mappen **`release\`**:
+
+| Fil | Användning |
+| --- | --- |
+| `Anno1800SeedExplorer-Setup-1.0.0.exe` | **Rekommenderat.** Dubbelklicka och följ installationsguiden. Kräver varken Python eller administratörsbehörighet. |
+| `Anno1800SeedExplorer-Portable-1.0.0.zip` | Portabel version: packa upp, dubbelklicka på `Anno1800SeedExplorer.exe`. Allt (inklusive din samling) hamnar i mappen – perfekt för USB-minne eller att flytta mellan datorer. |
+| `SHA256SUMS-1.0.0.txt` | Kontrollsummor för att verifiera nedladdade filer. |
+
+**Installationsprogrammet:**
+- Installerar per användare i `%LOCALAPPDATA%\Programs\Anno1800SeedExplorer` och skapar genvägar i Startmenyn och (valfritt) på skrivbordet.
+- Webbläsaren öppnas automatiskt på `http://127.0.0.1:8000`. Appen visas som en **kompassikon i systemfältet** (bredvid klockan): vänsterklicka för att öppna webbläsaren igen, högerklicka → **Avsluta** för att stänga appen.
+- Din samling, dina skärmdumpar och kartcachen sparas i **`%LOCALAPPDATA%\Anno1800SeedExplorer\user_data\`** (inte i programmappen). Därför överlever samlingen både uppgraderingar och avinstallation.
+- Loggfil (om något går fel): `%LOCALAPPDATA%\Anno1800SeedExplorer\user_data\logs\app.log`.
+
+**Portabel version:**
+- Packa upp ZIP-filen och dubbelklicka på `Anno1800SeedExplorer.exe`.
+- Filen `portable.flag` gör att samlingen, skärmdumparna och cachen sparas i mappen `user_data` bredvid exe-filen. Ta inte bort `portable.flag` om du vill behålla portabelt läge.
+- Stäng appen via kompassikonen i systemfältet → **Avsluta**.
+
+> **Windows SmartScreen:** eftersom exe-filerna inte är kodsignerade kan Windows visa *"Windows har skyddat din dator"*. Klicka i så fall på **Mer information → Kör ändå**. Det försvinner om bygget senare signeras med ett code-signing-certifikat.
+
+### Utvecklarläge (köra direkt från källkoden)
+
 Dubbelklicka på **`start.bat`** i mappen `C:\projekt\anno1800-seed-explorer`.
 
 - En svart kommandoruta öppnas och webbläsaren startar automatiskt på `http://127.0.0.1:8000`.
@@ -11,7 +36,7 @@ Dubbelklicka på **`start.bat`** i mappen `C:\projekt\anno1800-seed-explorer`.
 - Allt körs lokalt på datorn – ingen data skickas någonstans.
 - Språket växlas med **SV / EN**-knappen högst upp till höger (se *Språk* nedan).
 
-### Om du behöver starta manuellt
+Eller manuellt:
 
 ```powershell
 cd C:\projekt\anno1800-seed-explorer
@@ -66,14 +91,15 @@ py -3.13 -m venv .venv
 - Spara valfritt seed med egen titel, 1–5 stjärnor, taggar och egna anteckningar (t.ex. fertiliteter, gruvor, planer för Crown Falls).
 - Ladda upp skärmdumpar från spelet via filväljaren, genom att släppa en bild på drop-zonen eller genom att klistra in med **Ctrl+V** när detaljvyn är öppen. Klicka på en miniatyr för att förstora.
 - Sök bland sparade seeds på titel, seed-nummer, taggar eller anteckningar.
-- Allt sparas lokalt i `user_data/collection.json` och `user_data/screenshots/`.
+- Allt sparas lokalt: i utvecklarläget i `user_data/collection.json` och `user_data/screenshots/`, i den installerade versionen i `%LOCALAPPDATA%\Anno1800SeedExplorer\user_data\` och i den portabla versionen i `user_data\` bredvid exe-filen.
 - En bokmärkt startpost för seed `1707095715` finns för att visa hur samlingen fungerar – den kan redigeras eller tas bort.
 
 ## Teknik & arkitektur
 
 | Del | Fil(er) | Beskrivning |
 | --- | --- | --- |
-| Start | `start.bat`, `run.py` | Startar Uvicorn på `127.0.0.1:8000` och öppnar webbläsaren. |
+| Start | `start.bat`, `run.py` | Startar Uvicorn på `127.0.0.1:8000` och öppnar webbläsaren. I den frysta exe-filen körs appen utan konsolfönster med kompassikon i systemfältet och loggning till `user_data/logs/app.log`. |
+| Sökvägar | `backend/paths.py` | Enhetlig hantering av resurser, version (`VERSION`), samt var användardata sparas (utvecklarläge, installerad, portabel). |
 | Backend | `backend/app.py` | FastAPI-routes: `/api/meta`, `/api/gallery`, `/api/seed/{seed}`, `/api/render/{region}/{seed}.png`, `/api/collection` m.m. |
 | Spelmotor | `backend/engine.py` | Trådsäker omslutning runt den reverse-engineerade kartgeneratorn och C-DLL:en i `seedfinder_data/`. Simulerar Gamla världen, Cape Trelawney och Nya världen. |
 | Rendering | `backend/renderer.py`, `backend/island_meta.json` | Egen snabb Pillow-baserad sjökortsrenderare med ö-sprites från spelet, kompass, skala, etiketter, Crown Falls och Manola. Öarnas placering följer spelets kartmallar (se nedan). PNG cachas i `user_data/cache/`. |
@@ -89,6 +115,76 @@ py -3.13 -m venv .venv
 - Den förberäknade topplistan är framtagen för standardinställningarna (Large/Large/Normal/Sandbox/DLC 12/flodfritt). Andra kombinationer gör en live-sökning i C-motorn; vissa kombinationer (t.ex. Hard + Atoll + Medium + strikt flodfritt) kan vara långsamma eller sakna träffar.
 - Nya världen med DLC 12 av aktiverat innehåller ön **Manola**; utan DLC 12 visas inte Manola.
 
+## Bygga release (installationsprogram + portabel ZIP)
+
+Allt som behövs för att bygga releases finns i `packaging/`. Versionsnumret står på ett ställe: filen **`VERSION`**.
+
+### Engångsförberedelser
+
+```powershell
+# PyInstaller (byggverktyg) i den befintliga .venv-miljön
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+# Inno Setup (skapar installationsprogrammet Setup.exe)
+winget install JRSoftware.InnoSetup
+```
+
+### Bygga
+
+```powershell
+.\packaging\build_release.ps1                 # bygger allt med versionen i VERSION
+.\packaging\build_release.ps1 -Version 1.1.0  # uppdaterar VERSION och bygger 1.1.0
+.\packaging\build_release.ps1 -SkipInstaller  # hoppa över Setup.exe (bara exe + portabel zip)
+```
+
+Skriptet gör tre saker:
+
+1. **PyInstaller (onedir, windowed)** utifrån `packaging\Anno1800SeedExplorer.spec` → `dist\Anno1800SeedExplorer\Anno1800SeedExplorer.exe` + `_internal\`.
+   - `frontend\`, `seedfinder_data\`, `backend\island_meta.json`, ikonen och `VERSION` bäddas in automatiskt.
+   - Windows-versioninfo (filversion, produktnamn, ikon) genereras från `packaging\version_info.txt.template` och `VERSION`.
+   - Den färdiga exe-filen har ingen svart konsolruta; appen visas i systemfältet (kompassikon) med menyvalen *Öppna i webbläsaren* och *Avsluta*. Startar man exe-filen igen öppnas den redan körande appen i webbläsaren.
+2. **Portabel ZIP** → `release\Anno1800SeedExplorer-Portable-<version>.zip` (mappen i zip:en innehåller `portable.flag` + `README.txt`, så samlingen hamnar i `user_data` bredvid exe-filen).
+3. **Inno Setup** utifrån `packaging\installer.iss` → `release\Anno1800SeedExplorer-Setup-<version>.exe`.
+   - Per-användarinstallation utan UAC, Startmeny-genväg, valfri skrivbordsgenväg, avinstallerare, svensk/engelsk guide.
+   - Installerar i `%LOCALAPPDATA%\Programs\Anno1800SeedExplorer`. Användardata i `%LOCALAPPDATA%\Anno1800SeedExplorer\user_data` lämnas kvar vid avinstallation.
+   - Enhetligt `AppId` i `installer.iss` gör att en ny version uppgraderar den gamla utan att skapa dubbletter.
+
+Dessutom skrivs `release\SHA256SUMS-<version>.txt`. Hela `dist\`, `build\` och `release\` ignoreras av Git – byggresultaten checkas alltså inte in, utan laddas upp som release-tillgångar.
+
+Övriga filer i `packaging\`:
+
+| Fil | Roll |
+| --- | --- |
+| `Anno1800SeedExplorer.spec` | PyInstaller-spec (onedir, windowed, ikon, versioninfo, dolda importer). |
+| `installer.iss` | Inno Setup-skript. |
+| `version_info.txt.template` | Mall för Windows-versioninfo. |
+| `make_icon.py` | Genererar `icon.ico` / `icon.png` (kompassros i mässing mot marinblått, samma motiv som favikonen). |
+| `portable.flag` | Markörfil som slår på portabelt läge i ZIP-versionen. |
+| `build_release.ps1` | Byggskript för hela releasen. |
+
+### Publicera på GitHub Releases
+
+`release\`-mappen är tänkt att vara den enda platsen du behöver titta i när du skapar en release:
+
+```powershell
+# Första gången: koppla ihop det lokala repot med ett tomt GitHub-repo
+git remote add origin https://github.com/<ditt-konto>/<repo>.git
+git push -u origin main
+git push -u origin development
+git push origin v1.0.0
+
+# Skapa GitHub-release med filerna (kräver GitHub CLI "gh"), eller ladda upp dem i webbgränssnittet
+gh release create v1.0.0 `
+  release\Anno1800SeedExplorer-Setup-1.0.0.exe `
+  release\Anno1800SeedExplorer-Portable-1.0.0.zip `
+  release\SHA256SUMS-1.0.0.txt `
+  --title "Anno 1800 Map Seed Explorer v1.0.0" `
+  --notes "Första versionen: kartgalleri, Min Samling, DLC 12, flodfria topplistor, rättad kartplacering, SV/EN och färdigt installationsprogram."
+```
+
+I webbgränssnittet: **Releases → Draft a new release → välj tagg `v1.0.0` → släpp och bifoga sedan de tre filerna från `release\`**.
+
+> **Observera:** Binärerna är inte kodsignerade, så SmartScreen kan varna första gången. Kontrollsumman i `SHA256SUMS-<version>.txt` kan användas för att verifiera filerna: `Get-FileHash .\Anno1800SeedExplorer-Setup-1.0.0.exe -Algorithm SHA256`.
+
 ## Utveckling, Git & versioner
 
 Projektet versionshanteras med Git och har två långlivade grenar:
@@ -98,7 +194,7 @@ Projektet versionshanteras med Git och har två långlivade grenar:
 | `main` | **Produktion** – endast färdig, testad och släppt kod. Här ligger den senaste färdiga applikationen och alla versionstaggar. |
 | `development` | **Utveckling** – allt pågående arbete sker här. När en förbättring är klar och testad förs den över till `main` och en ny version taggas. |
 
-- Första versionen är taggad **`v1.0.0`** på `main` (innehåller kartgalleri, Min Samling, DLC 12, flodfria topplistor, rättad kartplacering och språkstöd SV/EN).
+- Första versionen är taggad **`v1.0.0`** på `main` (innehåller kartgalleri, Min Samling, DLC 12, flodfria topplistor, rättad kartplacering, språkstöd SV/EN samt bygg- och installationsstöd för `Setup.exe` och portabel ZIP).
 - Skapa en ny release lokalt:
 
   ```powershell
@@ -111,19 +207,21 @@ Projektet versionshanteras med Git och har två långlivade grenar:
   ```
 
 - `seedfinder_data/` (motorn och bildmaterialet från pan324/anno1800_seedfinder) är inlagt i repot så att `main` är komplett och körbart direkt efter `git clone` utan nätverk.
-- Lokala data (`user_data/`, `.venv/`) och cachar ignoreras av Git.
+- Lokala data (`user_data/`, `.venv/`), cachar samt byggresultat (`dist/`, `build/`, `release/`) ignoreras av Git.
 
 ## Felsökning
 
-- **Sidan laddar inte:** kontrollera att kommandorutan fortfarande är öppen och att adressen är `http://127.0.0.1:8000`.
+- **Sidan laddar inte (utvecklarläge):** kontrollera att kommandorutan fortfarande är öppen och att adressen är `http://127.0.0.1:8000`.
+- **Sidan laddar inte (installerad/portabel version):** titta i systemfältet efter kompassikonen och öppna appen därifrån. Om den saknas, läs `%LOCALAPPDATA%\Anno1800SeedExplorer\user_data\logs\app.log` (eller `user_data\logs\app.log` i den portabla mappen).
 - **Port 8000 är upptagen:** stäng andra program på porten eller starta med en annan port, t.ex. i PowerShell:
   ```powershell
   $env:ANNO_EXPLORER_PORT = "8010"
   .\.venv\Scripts\python.exe run.py
   ```
-- **Skärmdumpar syns inte:** de ligger i `user_data/screenshots/` och kan säkerhetskopieras tillsammans med `user_data/collection.json`.
+- **Skärmdumpar syns inte:** de ligger i `screenshots/` inuti `user_data` och kan säkerhetskopieras tillsammans med `collection.json` (se *Min Samling* ovan för var `user_data` ligger i olika versioner).
 - **Rensa cache:** du kan när som helst radera innehållet i `user_data/cache/`; bilderna ritas då om automatiskt vid behov.
+- **Avinstallera:** använd *Installerade appar* i Windows eller `unins000.exe` i programmappen. Din samling i `%LOCALAPPDATA%\Anno1800SeedExplorer\user_data` raderas inte automatiskt – ta bort mappen manuellt om du vill bli av med den.
 
 ## Krediter
 
-Kartgenerator, C-DLL, ö-data och bildmaterial kommer från **pan324/anno1800_seedfinder** (MIT/licens enligt originalrepot). Detta projekt är ett fristående gränssnitt och galleri byggt ovanpå den motorn för lokalt bruk.
+Kartgenerator, C-DLL, ö-data och bildmaterial kommer från **pan324/anno1800_seedfinder**. Originalrepot saknar licensfil och spelets bildmaterial tillhör Ubisoft – detta är ett fristående fanprojekt för lokalt bruk, och för offentlig spridning bör upphovsmannen kontaktas först. Appen är inte affilierad med Ubisoft.

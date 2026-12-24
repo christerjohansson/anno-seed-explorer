@@ -19,15 +19,14 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from .engine import DATA_DIR, MapConfig, analyze_seed
 from .i18n import COMPASS, normalize_lang, region_title
+from .paths import CACHE_DIR, RESOURCE_DIR
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 PICS_DIR = DATA_DIR / "pics"
-CACHE_DIR = BASE_DIR / "user_data" / "cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 # In the game's map templates 1 tile = 1 pixel of the island pictures in pics/.
 # (Each picture is the island's ActiveMapRect padded by ~64 px on every side.)
-ISLAND_META_PATH = Path(__file__).resolve().parent / "island_meta.json"
+ISLAND_META_PATH = RESOURCE_DIR / "backend" / "island_meta.json"
 
 
 @lru_cache(maxsize=1)

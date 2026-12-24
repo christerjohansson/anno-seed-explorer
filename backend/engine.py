@@ -21,9 +21,9 @@ import numpy as np
 import pandas as pd
 
 from .i18n import api_error, famous_seed_text, gallery_source, normalize_lang, region_title
+from .paths import RESOURCE_DIR
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "seedfinder_data"
+DATA_DIR = RESOURCE_DIR / "seedfinder_data"
 
 MAPTYPES = ["Archipelago", "Atoll", "Corners", "Arc", "Snowflake"]
 SIZES = ["Small", "Medium", "Large"]
@@ -199,10 +199,27 @@ class MapConfig:
         )
 
 
+class _CompatUnpickler(pickle.Unpickler):
+    """Old pickles refer to numpy.core.* (pre-NumPy 2 path). Map that to numpy._core.*.
+
+    The numpy.core shim package is not always bundled by PyInstaller, so remap the
+    legacy module path explicitly; fall back to the original name for old NumPy.
+    """
+
+    def find_class(self, module: str, name: str):
+        if module == "numpy.core" or module.startswith("numpy.core."):
+            alt = "numpy._core" + module[len("numpy.core"):]
+            try:
+                return super().find_class(alt, name)
+            except Exception:
+                pass
+        return super().find_class(module, name)
+
+
 @lru_cache(maxsize=1)
 def _load_raw_maps() -> dict[str, pd.DataFrame]:
     with open(DATA_DIR / "maps" / "pickle", "rb") as f:
-        return pickle.load(f)
+        return _CompatUnpickler(f).load()
 
 
 @lru_cache(maxsize=1)

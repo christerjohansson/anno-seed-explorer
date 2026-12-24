@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from .engine import DATA_DIR, FAMOUS_SEEDS, MAPTYPES, SIZES, MapConfig, analyze_seed, find_seeds_fast
 from .i18n import GAMEMODE_LABELS, api_error, famous_seed_text, normalize_lang
+from .paths import APP_VERSION, RESOURCE_DIR
 from .renderer import render_cached_png
 from .storage import (
     SCREENSHOTS_DIR,
@@ -24,10 +25,9 @@ from .storage import (
     upsert_collection_item,
 )
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-FRONTEND_DIR = BASE_DIR / "frontend"
+FRONTEND_DIR = RESOURCE_DIR / "frontend"
 
-app = FastAPI(title="Anno 1800 Map Seed Explorer", version="1.0.0")
+app = FastAPI(title="Anno 1800 Map Seed Explorer", version=APP_VERSION)
 
 
 class CollectionUpsertRequest(BaseModel):

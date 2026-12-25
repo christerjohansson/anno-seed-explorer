@@ -44,7 +44,10 @@ if ($Version -ne (Get-Content $versionFile -Raw).Trim()) {
 
 $python = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
-    throw "Hittar inte $python. Skapa miljön med: py -m venv .venv"
+    # T.ex. i GitHub Actions dar Python redan finns i PATH och ingen .venv skapas.
+    $cmd = Get-Command python -ErrorAction SilentlyContinue
+    if ($cmd) { $python = $cmd.Source }
+    else { throw "Hittar inte .venv\Scripts\python.exe eller python i PATH. Skapa miljön med: py -m venv .venv" }
 }
 
 $distDir = Join-Path $Root "dist\Anno1800SeedExplorer"

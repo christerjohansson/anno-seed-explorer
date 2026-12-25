@@ -1,6 +1,77 @@
+<div align="center">
+  <img src="docs/logo.png" alt="Anno 1800 Map Seed Explorer" width="860" />
+  <br /><br />
+
+  [![Version](https://img.shields.io/badge/version-1.0.0-c9a25a?style=flat-square&labelColor=0f2234)](VERSION)
+  [![Build](https://github.com/christerjohansson/anno-seed-explorer/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/christerjohansson/anno-seed-explorer/actions/workflows/build.yml)
+  ![Python](https://img.shields.io/badge/python-3.13-4b8bbe?style=flat-square&labelColor=0f2234)
+  ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-2f6f8f?style=flat-square&labelColor=0f2234)
+  ![DLC 12](https://img.shields.io/badge/DLC%2012-New%20World%20Rising-2e9e83?style=flat-square&labelColor=0f2234)
+  ![Languages](https://img.shields.io/badge/languages-SV%20%7C%20EN-c9a25a?style=flat-square&labelColor=0f2234)
+  ![Data](https://img.shields.io/badge/data-100%25%20local-2e9e83?style=flat-square&labelColor=0f2234)
+</div>
+
 # Anno 1800 · Map Seed Explorer & Kartgalleri
 
 Ett lokalt webbprogram (körs bara på din egen dator) för att utforska, jämföra och spara **map seeds i Anno 1800** – med viktorianska sjökort i bildgalleri, filter för alla karttyper, DLC 12 (*New World Rising*), flodfria topplistor, slumpade kartor, kända community-seeds och din egen samling med betyg, taggar, anteckningar och skärmdumpar från spelet.
+
+> **English?** Jump to the [English section](#english) below for a feature overview and download/build instructions.
+
+## Skärmdumpar
+
+![Galleri med viktorianska sjökort](docs/screenshots/gallery.png)
+
+*Galleri – topplistor med flodfria seeds, triptyk-kartor för Gamla världen, Cape Trelawney och Nya världen, byggbara rutor per region och viktat betyg.*
+
+![Kartinställningar](docs/screenshots/filters.png)
+
+*Kartinställningar – karttyp, kart- och östorlekar, svårighetsgrad, spelläge, handlare/pirater, DLC 12 samt flodfiltren.*
+
+![Detaljvy för seed 1707095715](docs/screenshots/detail.png)
+
+*Detaljvy – stor karta med Diamant-/Kvadratvy, regionöversikt, handlare och pirater, ö-listor och formulär för Min Samling.*
+
+![Min Samling](docs/screenshots/collection.png)
+
+*Min Samling – sparade favoriter med betyg, taggar, egna anteckningar och skärmdumpar.*
+
+> Skärmdumparna visar det engelska gränssnittet och genereras av `docs\capture_screenshots.py` (headless Edge/Chrome via Playwright mot en tillfällig datamapp – din egen samling påverkas inte).
+
+## English
+
+**Anno 1800 Map Seed Explorer** is a local, offline companion app for Anno 1800 map seeds. It runs a small web server on your own PC and opens a Victorian-style chart gallery in your browser – nothing is uploaded anywhere.
+
+### Features
+- **Explore Gallery** – ranked top lists from a precomputed 2.1-billion-seed database (745 riverless top seeds), live search in the C engine for other combinations, a random seed generator, curated famous seeds and lookup of any seed (0–2,147,483,647).
+- **Victorian chart cards** – every seed is shown as a triptych of the Old World, Cape Trelawney (with Crown Falls) and the New World (with Manola when DLC 12 is enabled), with buildable tiles, island counts, river status and a weighted score.
+- **Map settings** – all 5 map types, three map/island sizes, Normal/Hard, sandbox and campaign modes, trader and pirate counts, and separate riverless filters for the Old World + Cape and the New World.
+- **Seed detail view** – large diamond or square charts, region overview, traders and pirates with portraits, full island lists (code, size, starter flag, buildable tiles, river) and one-click copying of the seed number.
+- **My Collection** – save favourites with a title, 1–5 star rating, tags and notes, and attach your own in-game screenshots (file picker, drag & drop or Ctrl+V).
+- **Swedish / English** – switch language instantly from the header (saved in `localStorage`); even the text baked into the chart images follows the selected language.
+- **DLC 12: New World Rising** – toggle the expanded New World with Manola on or off.
+
+### Download & run
+1. Download **`Anno1800SeedExplorer-Setup-1.0.0.exe`** from the [Releases](https://github.com/christerjohansson/anno-seed-explorer/releases) page and run it – no Python and no admin rights needed.
+2. Start **Anno 1800 Map Seed Explorer** from the Start Menu. The app opens in your browser and stays in the system tray as a compass icon (right-click → *Avsluta* to quit).
+3. Prefer a portable copy? Download `Anno1800SeedExplorer-Portable-1.0.0.zip`, extract it anywhere and run `Anno1800SeedExplorer.exe`.
+
+- **Your data:** installed version → `%LOCALAPPDATA%\Anno1800SeedExplorer\user_data`; portable version → `user_data\` next to the exe. Your collection survives upgrades, and uninstalling keeps it.
+- **SmartScreen:** the binaries are not code-signed, so Windows may show a warning on first launch – choose *More info → Run anyway*.
+- **Run from source:** `py -3.13 -m venv .venv`, `.venv\Scripts\python.exe -m pip install -r requirements.txt`, then `.venv\Scripts\python.exe run.py` (or double-click `start.bat`).
+- **Build the release yourself:** `.venv\Scripts\python.exe -m pip install -r requirements-build.txt`, install [Inno Setup](https://jrsoftware.org/isinfo.php), then run `.\packaging\build_release.ps1`. Output lands in `release\`.
+- **CI:** every push and pull request runs [`.github/workflows/build.yml`](.github/workflows/build.yml) – syntax checks, API smoke test, PyInstaller build, portable ZIP and `Setup.exe` as workflow artifacts.
+
+### Repository layout
+| Path | Contents |
+| --- | --- |
+| `backend/` | FastAPI server, seed engine wrapper, Pillow chart renderer, storage and translations |
+| `frontend/` | Static HTML/CSS/JS interface (no build step) |
+| `seedfinder_data/` | Map generator engine, C DLL, island data, sprites and precomputed seed lists |
+| `packaging/` | PyInstaller spec, Inno Setup script, icons and `build_release.ps1` |
+| `docs/` | Logo, README screenshots and the scripts that generate them |
+| `release/` | Built installers/ZIPs (generated, ignored by Git) |
+
+> **Note:** the generator and game art come from [pan324/anno1800_seedfinder](https://github.com/pan324/anno1800_seedfinder); the original repository has no license file and the island images belong to Ubisoft. This is a fan-made tool for local use – contact the original author before redistributing.
 
 ## Starta appen
 
@@ -159,15 +230,30 @@ Dessutom skrivs `release\SHA256SUMS-<version>.txt`. Hela `dist\`, `build\` och `
 | `version_info.txt.template` | Mall för Windows-versioninfo. |
 | `make_icon.py` | Genererar `icon.ico` / `icon.png` (kompassros i mässing mot marinblått, samma motiv som favikonen). |
 | `portable.flag` | Markörfil som slår på portabelt läge i ZIP-versionen. |
-| `build_release.ps1` | Byggskript för hela releasen. |
+| `build_release.ps1` | Byggskript för hela releasen (fungerar både med `.venv` och med ett vanligt `python` i PATH, t.ex. i CI). |
+| `smoke_test.ps1` | Röktest av API:et (meta, galleri, seed-analys, kartrendering, samling) mot en tillfällig datamapp och egen port. Används av CI. |
+
+### Automatisk CI (GitHub Actions)
+
+`.github\workflows\build.yml` körs vid varje push till `main`/`development`, på pull requests och för taggar `v*`:
+
+1. **Smoke test** – Python- och JavaScript-syntaxkontroll samt `packaging\smoke_test.ps1` på Windows.
+2. **Build** – installerar PyInstaller och Inno Setup, kör `packaging\build_release.ps1` och laddar upp `Setup.exe`, den portabla ZIP:en och `SHA256SUMS` som arbetsflödesartefakter.
+
+Byggstatus-brickan högst upp i README visar resultatet för senaste körningen på `main`. Artefakterna från en grön körning kan laddas ner direkt från Actions-fliken och bifogas en GitHub-release.
+
+### Skärmdumpar och logotyp
+
+- `docs\capture_screenshots.py` tar om skärmdumparna i `docs\screenshots\` (kräver `.venv\Scripts\python.exe -m pip install playwright` samt Microsoft Edge eller Google Chrome; appen startas mot en tillfällig datamapp så din egen samling aldrig rörs).
+- `docs\make_logo.py` genererar `docs\logo.png` av kompassikonen och typsnitten Cinzel och Cormorant Garamond i `docs\fonts\` (SIL Open Font License, se `OFL-*.txt`).
 
 ### Publicera på GitHub Releases
 
 `release\`-mappen är tänkt att vara den enda platsen du behöver titta i när du skapar en release:
 
 ```powershell
-# Första gången: koppla ihop det lokala repot med ett tomt GitHub-repo
-git remote add origin https://github.com/<ditt-konto>/<repo>.git
+# Första gången: koppla ihop det lokala repot med GitHub-repot (redan gjort: origin = git@github.com:christerjohansson/anno-seed-explorer.git)
+git remote add origin git@github.com:christerjohansson/anno-seed-explorer.git
 git push -u origin main
 git push -u origin development
 git push origin v1.0.0
